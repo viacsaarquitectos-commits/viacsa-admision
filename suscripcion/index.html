@@ -1,14 +1,14 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="comun.css"><title>Suscripción · VIACSA Arquitectos</title><meta name="description" content="Ideas, proyectos y conocimientos sobre arquitectura, construcción y desarrollo inmobiliario."></head><body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="comun.css"><style>.chk input{width:24px;height:24px;margin-top:0}.sug{font:inherit;font-weight:600;color:var(--navy);background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer;display:block;min-height:32px}</style><title>Suscripción · VIACSA Arquitectos</title><meta name="description" content="Ideas, proyectos y conocimientos sobre arquitectura, construcción y desarrollo inmobiliario."></head><body>
 <div class="test" id="test">MODO PRUEBA · los datos van a la pestaña PRUEBA y no a la lista real</div><header class="hero"><img src="logo.png" alt="VIACSA Arquitectos"></header><main class="wrap"><div class="card">
 <h1>Ideas para decidir mejor, desde el terreno hasta la obra</h1>
 <p class="lead">Recibe ideas, proyectos y conocimientos sobre arquitectura, construcción y desarrollo inmobiliario. Compartimos perspectivas que ayudan a tomar mejores decisiones desde el terreno hasta la obra.</p>
 <form id="f" novalidate>
 <label class="f" for="nombre">Nombre</label><input type="text" id="nombre" autocomplete="given-name" maxlength="80" required><div class="err" id="e-nombre">Escribe tu nombre.</div>
-<label class="f" for="correo">Correo electrónico</label><input type="email" id="correo" autocomplete="email" maxlength="254" inputmode="email" required><div class="err" id="e-correo">Escribe un correo válido.</div>
+<label class="f" for="correo">Correo electrónico</label><input type="email" id="correo" autocomplete="email" maxlength="254" inputmode="email" required><div class="err" id="e-correo"><span id="t-correo">Escribe un correo válido.</span><button type="button" class="sug" id="sug" hidden></button></div>
 <label class="f" for="interes">Me interesa</label><select id="interes" required><option value="">Elige una opción</option><option>Residencial</option><option>Comercial</option><option>Inversión y desarrollo inmobiliario</option></select><div class="err" id="e-interes">Elige un interés.</div>
 <div class="hp" aria-hidden="true"><label>Sitio web<input type="text" id="web" tabindex="-1" autocomplete="off"></label></div>
 <label class="chk"><input type="checkbox" id="consentimiento"><span id="txt-consent">Acepto recibir de VIACSA Arquitectos correos con ideas, proyectos y novedades sobre arquitectura y desarrollo inmobiliario. Puedo darme de baja en cualquier momento.</span></label>
-<div style="font-size:14px;color:var(--hint);margin-left:30px">He leído el <a href="aviso-privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</div>
+<div style="font-size:14px;color:var(--hint);margin-left:34px">He leído el <a href="aviso-privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</div>
 <div class="err" id="e-consentimiento">Necesitamos tu autorización para enviarte correos.</div>
 <button class="btn" id="b" type="submit">Suscribirme</button>
 <div class="msg" id="m" role="status" aria-live="polite"></div>
@@ -16,12 +16,28 @@
 </div><p class="foot">VIACSA Arquitectos · Tijuana, B.C. · <a href="aviso-privacidad.html">Aviso de privacidad</a></p></main>
 <script src="comun.js"></script><script>
 VIACSA.banner();var t0=Date.now(),f=document.getElementById('f');
-function err(id,on){document.getElementById('e-'+id).classList.toggle('show',on);return on}
+function err(id,on){var c=document.getElementById(id);document.getElementById('e-'+id).classList.toggle('show',on);
+ if(on){c.setAttribute('aria-invalid','true');c.setAttribute('aria-describedby',id==='correo'?'t-correo':'e-'+id)}else{c.removeAttribute('aria-invalid');c.removeAttribute('aria-describedby')}return on}
+// Dominios mal escritos con frecuencia. Devuelve el correo corregido, o '' si no hay nada que sugerir.
+function corregir(x){var i=x.lastIndexOf('@'),d=x.slice(i+1).toLowerCase(),n=d.replace(/\.(con|cmo|vom|comm|cpm|xom)$/,'.com')
+ .replace(/^(gmial|gmai|gmal|gnail|gamil|gmaill|gmali)\.com$/,'gmail.com').replace(/^gmail\.(co|cm|om)$/,'gmail.com')
+ .replace(/^(hotmial|hotmai|hotmal|hotmil|hormail|hotmaill)\.com$/,'hotmail.com').replace(/^hotmail\.(co|cm|om)$/,'hotmail.com')
+ .replace(/^(outlok|outloock|oulook|outllok)\.com$/,'outlook.com').replace(/^(yaho|yahooo|yhaoo)\.com$/,'yahoo.com').replace(/^(iclud|icoud|iclould)\.com$/,'icloud.com');
+ return n===d?'':x.slice(0,i+1)+n}
+var insiste='',sug=document.getElementById('sug'),tc=document.getElementById('t-correo');
+sug.addEventListener('click',function(){correo.value=sug.dataset.v;err('correo',false);correo.focus()});
+// Si el correo parece mal escrito se pregunta una vez; al enviar el mismo de nuevo se respeta.
+function malCorreo(x){sug.hidden=true;tc.textContent='Escribe un correo válido.';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x))return true;var s=corregir(x);if(!s||insiste===x)return false;
+ insiste=x;tc.textContent='Revisa tu correo. ¿Quisiste escribir '+s+'? Si está bien, vuelve a enviarlo.';sug.textContent='Usar '+s;sug.dataset.v=s;sug.hidden=false;return true}
+var intento=0,listo=false;
 f.addEventListener('submit',function(ev){ev.preventDefault();var m=document.getElementById('m');m.className='msg';
  var d={accion:'registrar',nombre:nombre.value.trim(),correo:correo.value.trim(),interes:interes.value,consentimiento:consentimiento.checked===true,version:'CONS-2026-10-v1',web:web.value,t:Date.now()-t0,fuente:'Formulario web de suscripción'};
- var bad=[err('nombre',d.nombre.length<2),err('correo',!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.correo)),err('interes',!d.interes),err('consentimiento',!d.consentimiento)].some(Boolean);
- if(bad)return;var b=document.getElementById('b');b.disabled=true;b.textContent='Enviando…';
- VIACSA.enviar(d).then(function(r){if(r.codigo==='REVISA_CORREO'){f.querySelectorAll('input,select').forEach(function(x){x.disabled=true});b.style.display='none';m.className='msg ok';m.textContent='Listo. Te enviamos un correo para confirmar tu suscripción. Revisa tu bandeja (y la carpeta de spam). Sin confirmación no recibirás nada.'}
+ var bad=[err('nombre',d.nombre.length<2),err('correo',malCorreo(d.correo)),err('interes',!d.interes),err('consentimiento',!d.consentimiento)].some(Boolean);
+ if(bad){f.querySelector('[aria-invalid=true]').focus();return}var b=document.getElementById('b'),este=++intento;b.disabled=true;b.textContent='Enviando…';
+ // A los 15 segundos sin respuesta se libera el botón. Si la confirmación llega tarde, se muestra igual.
+ var reloj=setTimeout(function(){if(este!==intento||listo)return;b.disabled=false;b.textContent='Reintentar';m.className='msg bad';m.textContent='No recibimos confirmación. Revisa si ya te llegó nuestro correo; si no, reintenta. Tus datos siguen aquí.';b.focus()},15000);
+ VIACSA.enviar(d).then(function(r){clearTimeout(reloj);if(listo||(este!==intento&&r.codigo!=='REVISA_CORREO'))return;if(r.codigo==='REVISA_CORREO'){listo=true;f.querySelectorAll('input,select').forEach(function(x){x.disabled=true});b.style.display='none';m.className='msg ok';m.textContent='Listo. Te enviamos un correo para confirmar tu suscripción. Revisa tu bandeja (y la carpeta de spam). Sin confirmación no recibirás nada.'}
   else{b.disabled=false;b.textContent='Suscribirme';m.className='msg bad';m.textContent=r.codigo==='LIMITE'?'Hay demasiadas solicitudes en este momento. Intenta más tarde.':r.codigo==='NO_DISPONIBLE'?'La suscripción aún no está abierta.':'Revisa los datos e intenta de nuevo.'}})
- .catch(function(){b.disabled=false;b.textContent='Suscribirme';m.className='msg bad';m.textContent='No pudimos enviar tu solicitud. Revisa tu conexión e intenta de nuevo.'})});
+ .catch(function(){clearTimeout(reloj);if(este!==intento||listo)return;b.disabled=false;b.textContent='Suscribirme';m.className='msg bad';m.textContent='No pudimos enviar tu solicitud. Revisa tu conexión e intenta de nuevo.'})});
 </script></body></html>
